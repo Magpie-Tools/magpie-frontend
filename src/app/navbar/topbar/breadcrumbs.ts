@@ -23,6 +23,7 @@ const PAGE_BREADCRUMBS: Readonly<Record<string, readonly TopbarBreadcrumb[]>> = 
   'plugins/geolite': [{label: 'Admin'}, {label: 'Plugins', routerLink: '/plugins'}, {label: 'GeoLite'}],
   'plugins/abuseipdb': [{label: 'Admin'}, {label: 'Plugins', routerLink: '/plugins'}, {label: 'AbuseIPDB'}],
   'plugins/ipgeolocation': [{label: 'Admin'}, {label: 'Plugins', routerLink: '/plugins'}, {label: 'IPGeolocation.io'}],
+  'plugins/searxng': [{label: 'Admin'}, {label: 'Plugins', routerLink: '/plugins'}, {label: 'SearXNG'}],
   'workspace': [{label: 'Workspace'}],
   'invitations': [{label: 'Workspace invitations'}],
   'account': [{label: 'Account'}],

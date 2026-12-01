@@ -5,7 +5,10 @@ import {BehaviorSubject, of} from 'rxjs';
 
 import { AdminPluginsComponent } from './admin-plugins.component';
 import {SettingsService} from '../../services/settings.service';
-import {GlobalSettings, IPGeolocationStatus} from '../../models/GlobalSettings';
+import {GlobalSettings, IPGeolocationStatus, SearXNGStatus} from '../../models/GlobalSettings';
+import {NotificationService} from '../../services/notification-service.service';
+import {Router} from '@angular/router';
+import {SEARXNG_DEFAULTS} from './plugin-searxng/plugin-searxng.component';
 import {HttpService} from '../../services/http.service';
 
 const timer = () => ({ days: 0, hours: 0, minutes: 0, seconds: 0 });
@@ -80,6 +83,13 @@ class HttpServiceStub {
   getIPGeolocationStatus = jasmine.createSpy('getIPGeolocationStatus').and.returnValue(
     of<IPGeolocationStatus>({ used_credits: 120, daily_credit_limit: 300, reset_at: '2026-11-25T00:00:00Z', last_error: '' })
   );
+  getSearXNGStatus = jasmine.createSpy('getSearXNGStatus').and.returnValue(of<SearXNGStatus>({
+    enabled: true, active: true, base_url: 'http://searxng:8080', target_workspace_id: 7,
+    interval_minutes: 360, max_active_sources: 100, active_discovered_sources: 12,
+    pruned_discovered_sources: 3, in_cooldown_sources: 1, last_status: 'success', last_error: '',
+    last_run_at: null, next_run_at: null, last_queries_run: 3, last_candidates_found: 9,
+    last_sources_added: 4, last_sources_pruned: 1, total_sources_added: 15, total_sources_pruned: 3
+  }));
 }
 
 const withPlugins = (plugins: Partial<GlobalSettings['plugins']>): GlobalSettings =>
@@ -95,6 +105,7 @@ describe('AdminPluginsComponent', () => {
       providers: [
         { provide: SettingsService, useClass: SettingsServiceStub },
         { provide: HttpService, useClass: HttpServiceStub },
+        { provide: NotificationService, useValue: { showError: jasmine.createSpy('showError'), showSuccess: jasmine.createSpy('showSuccess') } },
         provideRouter([]),
       ]
     })
@@ -156,5 +167,37 @@ describe('AdminPluginsComponent', () => {
     component.togglePlugin('abuseipdb', true);
     expect(service.saveGlobalSettings).toHaveBeenCalledWith({ plugins: { abuseipdb: { enabled: true } } });
     expect(component.isPluginEnabled('abuseipdb')).toBeTrue();
+  });
+
+  it('shows SearXNG as needing no API key and reads its source count from the status endpoint', () => {
+    component.settings.set(withPlugins({ searxng: {
+      ...SEARXNG_DEFAULTS, enabled: true, base_url: 'http://searxng:8080', target_workspace_id: 7
+    } }));
+
+    expect(row('searxng').keyState).toBe('none');
+    expect(row('searxng').usageText).toBe('12 of 100 sources');
+    expect(row('searxng').status).toEqual({ tone: 'good', text: 'Waiting for the first run' });
+  });
+
+  it('flags a failed SearXNG run', () => {
+    const current = component.searxngStatus()!;
+    component.searxngStatus.set({ ...current, last_status: 'error', last_error: 'searxng: upstream returned HTTP 502' });
+    component.settings.set(withPlugins({ searxng: {
+      ...SEARXNG_DEFAULTS, enabled: true, base_url: 'http://searxng:8080', target_workspace_id: 7
+    } }));
+
+    expect(row('searxng').status).toEqual({ tone: 'bad', text: 'Last run failed', detail: 'searxng: upstream returned HTTP 502' });
+  });
+
+  it('opens the SearXNG page instead of switching it on before it is set up', () => {
+    const service = TestBed.inject(SettingsService) as unknown as SettingsServiceStub;
+    const router = TestBed.inject(Router);
+    const navigate = spyOn(router, 'navigateByUrl').and.resolveTo(true);
+
+    component.togglePlugin('searxng', true);
+
+    expect(service.saveGlobalSettings).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith('/plugins/searxng');
+    expect(component.isPluginEnabled('searxng')).toBeFalse();
   });
 });
