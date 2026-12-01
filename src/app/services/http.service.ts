@@ -314,6 +314,19 @@ export class HttpService {
     return this.http.get<import('../models/GlobalSettings').IPGeolocationStatus>(`${this.apiUrl}/plugins/ipgeolocation/status`);
   }
 
+  getSearXNGStatus() {
+    return this.http.get<import('../models/GlobalSettings').SearXNGStatus>(`${this.apiUrl}/plugins/searxng/status`);
+  }
+
+  /** Starts a discovery run in the background; poll the status for its outcome. */
+  runSearXNG() {
+    return this.http.post<{status: string}>(`${this.apiUrl}/plugins/searxng/run`, {});
+  }
+
+  getSearXNGWorkspaces() {
+    return this.http.get<import('../models/GlobalSettings').SearXNGWorkspace[]>(`${this.apiUrl}/plugins/searxng/workspaces`);
+  }
+
   getUserSettings() {
     return this.http.get<UserSettings>(this.apiUrl + '/user/settings');
   }

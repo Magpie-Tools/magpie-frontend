@@ -7,11 +7,12 @@ import {interval, Subject} from 'rxjs';
 import {filter, takeUntil} from 'rxjs/operators';
 import {SettingsService} from '../../services/settings.service';
 import {HttpService} from '../../services/http.service';
-import {GlobalSettings, IPGeolocationStatus} from '../../models/GlobalSettings';
+import {GlobalSettings, IPGeolocationStatus, SearXNGStatus} from '../../models/GlobalSettings';
 import {NotificationService} from '../../services/notification-service.service';
 import {formatTimeAgo} from '../../shared/time-ago';
+import {SEARXNG_DEFAULTS} from './plugin-searxng/plugin-searxng.component';
 
-type PluginId = 'geolite' | 'abuseipdb' | 'ipgeolocation';
+type PluginId = 'geolite' | 'abuseipdb' | 'ipgeolocation' | 'searxng';
 
 interface PluginDefinition {
   id: PluginId;
@@ -23,7 +24,7 @@ interface PluginDefinition {
 }
 
 export type PluginTone = 'good' | 'bad' | 'off';
-export type PluginKeyState = 'configured' | 'unset' | 'missing';
+export type PluginKeyState = 'configured' | 'unset' | 'missing' | 'none';
 
 export interface PluginStatus {
   tone: PluginTone;
@@ -78,11 +79,20 @@ export class AdminPluginsComponent implements OnInit, OnDestroy {
       logo: 'https://www.google.com/s2/favicons?domain=ipgeolocation.io&sz=64',
       route: '/plugins/ipgeolocation',
       keyName: 'API key'
+    },
+    {
+      id: 'searxng',
+      name: 'SearXNG',
+      provides: 'Proxy source discovery',
+      logo: 'https://www.google.com/s2/favicons?domain=searxng.org&sz=64',
+      route: '/plugins/searxng',
+      keyName: 'instance URL'
     }
   ];
 
   settings = signal<GlobalSettings | undefined>(undefined);
   ipgeolocationStatus = signal<IPGeolocationStatus | null>(null);
+  searxngStatus = signal<SearXNGStatus | null>(null);
   pendingPluginIds = signal<ReadonlySet<string>>(new Set());
   private now = signal(Date.now());
 
@@ -107,9 +117,11 @@ export class AdminPluginsComponent implements OnInit, OnDestroy {
       .subscribe(settings => this.settings.set(settings));
 
     this.refreshIPGeolocationStatus();
+    this.refreshSearXNGStatus();
     interval(60_000).pipe(takeUntil(this.destroy$)).subscribe(() => {
       this.now.set(Date.now());
       this.refreshIPGeolocationStatus();
+      this.refreshSearXNGStatus();
     });
   }
 
@@ -127,6 +139,10 @@ export class AdminPluginsComponent implements OnInit, OnDestroy {
   }
 
   isPluginConfigured(pluginId: string): boolean {
+    if (pluginId === 'searxng') {
+      const searxng = this.settings()?.plugins?.searxng;
+      return !!searxng?.base_url?.trim() && !!searxng.target_workspace_id;
+    }
     return !!this.pluginSettings(pluginId)?.api_key?.trim();
   }
 
@@ -140,6 +156,13 @@ export class AdminPluginsComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // SearXNG cannot be switched on without an instance and a workspace; set them up first.
+    if (pluginId === 'searxng' && enabled && !this.isPluginConfigured(pluginId)) {
+      this.notification.showError('Set the SearXNG URL and target workspace before turning it on.');
+      void this.router.navigateByUrl('/plugins/searxng');
+      return;
+    }
+
     this.setPluginEnabled(pluginId, enabled);
     this.setPluginPending(pluginId, true);
 
@@ -148,6 +171,8 @@ export class AdminPluginsComponent implements OnInit, OnDestroy {
         this.setPluginPending(pluginId, false);
         if (pluginId === 'ipgeolocation') {
           this.refreshIPGeolocationStatus();
+        } else if (pluginId === 'searxng') {
+          this.refreshSearXNGStatus();
         }
       },
       error: (err) => {
@@ -161,7 +186,8 @@ export class AdminPluginsComponent implements OnInit, OnDestroy {
   private buildRow(plugin: PluginDefinition): PluginRow {
     const enabled = this.isPluginEnabled(plugin.id);
     const configured = this.isPluginConfigured(plugin.id);
-    const keyState: PluginKeyState = configured ? 'configured' : enabled ? 'missing' : 'unset';
+    const keyState: PluginKeyState = plugin.id === 'searxng' ? 'none'
+      : configured ? 'configured' : enabled ? 'missing' : 'unset';
     const row: PluginRow = {
       ...plugin,
       enabled,
@@ -183,6 +209,11 @@ export class AdminPluginsComponent implements OnInit, OnDestroy {
 
     if (plugin.id === 'geolite') {
       row.usageText = 'Local database';
+    } else if (plugin.id === 'searxng') {
+      const status = this.searxngStatus();
+      row.usageText = enabled && configured && status
+        ? `${this.number(status.active_discovered_sources)} of ${this.number(status.max_active_sources)} sources`
+        : '—';
     } else if (enabled && configured) {
       row.usage = this.usage(plugin.id);
     }
@@ -212,6 +243,10 @@ export class AdminPluginsComponent implements OnInit, OnDestroy {
       return { tone: 'good', text: 'Waiting for the first check' };
     }
 
+    if (pluginId === 'searxng') {
+      return this.searxngActiveStatus();
+    }
+
     const status = this.ipgeolocationStatus();
     if (status?.last_error?.trim()) {
       return { tone: 'bad', text: 'Last lookup failed', detail: status.last_error };
@@ -224,6 +259,23 @@ export class AdminPluginsComponent implements OnInit, OnDestroy {
       return { tone: 'good', text: `${this.number(left)} of ${this.number(status.daily_credit_limit)} credits left today` };
     }
     return { tone: 'good', text: 'Enabled' };
+  }
+
+  private searxngActiveStatus(): PluginStatus {
+    const status = this.searxngStatus();
+    if (!status) {
+      return { tone: 'good', text: 'Enabled' };
+    }
+    switch (status.last_status) {
+      case 'error':
+        return { tone: 'bad', text: 'Last run failed', detail: status.last_error || undefined };
+      case 'partial':
+        return { tone: 'bad', text: 'Some searches failed', detail: status.last_error || undefined };
+      case 'capped':
+        return { tone: 'good', text: 'Source limit reached' };
+    }
+    const ran = formatTimeAgo(status.last_run_at, this.now());
+    return { tone: 'good', text: ran ? `Last run ${ran}` : 'Waiting for the first run' };
   }
 
   private usage(pluginId: PluginId): PluginUsage | null {
@@ -261,12 +313,19 @@ export class AdminPluginsComponent implements OnInit, OnDestroy {
     });
   }
 
-  private pluginSettings(pluginId: string): { enabled: boolean; api_key: string } | undefined {
+  private refreshSearXNGStatus(): void {
+    this.http.getSearXNGStatus().pipe(takeUntil(this.destroy$)).subscribe({
+      next: status => this.searxngStatus.set(status),
+      error: () => this.searxngStatus.set(null)
+    });
+  }
+
+  private pluginSettings(pluginId: string): { enabled: boolean; api_key?: string } | undefined {
     return this.isPluginId(pluginId) ? this.settings()?.plugins?.[pluginId] : undefined;
   }
 
   private isPluginId(pluginId: string): pluginId is PluginId {
-    return pluginId === 'geolite' || pluginId === 'abuseipdb' || pluginId === 'ipgeolocation';
+    return pluginId === 'geolite' || pluginId === 'abuseipdb' || pluginId === 'ipgeolocation' || pluginId === 'searxng';
   }
 
   private setPluginEnabled(pluginId: PluginId, enabled: boolean): void {
@@ -281,6 +340,8 @@ export class AdminPluginsComponent implements OnInit, OnDestroy {
         api_key: '', include_security: false, daily_credit_limit: 300, cache_hours: 168,
         ...current.plugins.ipgeolocation, enabled
       };
+    } else if (pluginId === 'searxng') {
+      plugins.searxng = { ...SEARXNG_DEFAULTS, ...current.plugins.searxng, enabled };
     } else if (pluginId === 'geolite') {
       plugins.geolite = { ...current.plugins.geolite, enabled };
     } else {

@@ -100,6 +100,7 @@
   @switch (row.keyState) {
     @case ('configured') { <span class="plugin-key">Configured</span> }
     @case ('missing') { <span class="plugin-key is-missing">Missing</span> }
+    @case ('none') { <span class="plugin-key plugin-muted">Not needed</span> }
     @default { <span class="plugin-key plugin-muted">Not configured</span> }
   }
 </ng-template>
