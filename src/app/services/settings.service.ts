@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { filter, map, tap } from 'rxjs/operators';
-import { GlobalSettings } from '../models/GlobalSettings';
+import { GlobalSettings, SearXNGPluginSettings } from '../models/GlobalSettings';
 import { HttpService } from './http.service';
 import {UserSettings} from '../models/UserSettings';
 import {UserService} from './authorization/user.service';
@@ -351,7 +351,14 @@ export class SettingsService {
       daily_credit_limit: ipgeoForm.daily_credit_limit ?? current?.plugins?.ipgeolocation?.daily_credit_limit ?? 300,
       cache_hours: ipgeoForm.cache_hours ?? current?.plugins?.ipgeolocation?.cache_hours ?? 168
     };
-    const plugins: GlobalSettings['plugins'] = { geolite, abuseipdb, ipgeolocation };
+    // Sent only when the backend reported it or a page set it, so an older backend never gets
+    // invented defaults. Every save repeats the current values, like the other plugins.
+    const searxngForm = formData.plugins?.searxng;
+    const currentSearxng = current?.plugins?.searxng;
+    const searxng = searxngForm || currentSearxng
+      ? { ...currentSearxng, ...searxngForm } as SearXNGPluginSettings
+      : undefined;
+    const plugins: GlobalSettings['plugins'] = { geolite, abuseipdb, ipgeolocation, ...(searxng ? { searxng } : {}) };
 
     /* ---------- final shape ---------- */
     return { protocols, checker, scraper, proxy_limits, plugins, blacklist_sources, blacklist_timer, website_blacklist };

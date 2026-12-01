@@ -59,6 +59,8 @@ export interface GlobalSettings {
 
   plugins: {
     ipgeolocation?: IPGeolocationPluginSettings;
+    /** Missing on backends that predate the SearXNG plugin. */
+    searxng?: SearXNGPluginSettings;
     geolite: {
       enabled: boolean;
       api_key: string;
@@ -109,4 +111,63 @@ export interface IPGeolocationStatus {
   next_request_at?: string | null;
   last_checked_at?: string | null;
   last_error: string;
+}
+
+export type SearXNGTimeRange = '' | 'day' | 'week' | 'month' | 'year';
+
+export interface SearXNGPluginSettings {
+  enabled: boolean;
+  base_url: string;
+  target_workspace_id: number;
+  queries: string[];
+  engines: string[];
+  time_range: SearXNGTimeRange;
+  pages_per_query: number;
+  interval_minutes: number;
+  max_active_sources: number;
+  max_new_sources_per_run: number;
+  prune_empty_failures: number;
+  prune_after_hours: number;
+  cooldown_hours: number;
+  auto_tag_ids: number[];
+  request_timeout_ms: number;
+}
+
+/** idle (never ran), success, partial (some queries failed), capped (source limit reached) or error. */
+export type SearXNGRunStatus = 'idle' | 'success' | 'partial' | 'capped' | 'error';
+
+export interface SearXNGStatus {
+  enabled: boolean;
+  active: boolean;
+  base_url: string;
+  target_workspace_id: number;
+  interval_minutes: number;
+  max_active_sources: number;
+  active_discovered_sources: number;
+  pruned_discovered_sources: number;
+  in_cooldown_sources: number;
+  last_status: SearXNGRunStatus | string;
+  last_error: string;
+  last_run_at?: string | null;
+  next_run_at?: string | null;
+  last_queries_run: number;
+  last_candidates_found: number;
+  last_sources_added: number;
+  last_sources_pruned: number;
+  total_sources_added: number;
+  total_sources_pruned: number;
+}
+
+export interface SearXNGTag {
+  id: number;
+  name: string;
+  color: string;
+}
+
+/** A workspace the plugin may add sources to: every member is an instance admin. */
+export interface SearXNGWorkspace {
+  id: number;
+  name: string;
+  personal: boolean;
+  tags: SearXNGTag[];
 }

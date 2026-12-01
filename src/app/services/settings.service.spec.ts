@@ -112,3 +112,27 @@ describe('SettingsService failure action', () => {
     expect(http.saveUserSettings.calls.mostRecent().args[0]).toEqual({checker_settings: profiles});
   });
 });
+
+describe('SettingsService SearXNG policy', () => {
+  let service: SettingsService;
+  let http: jasmine.SpyObj<HttpService>;
+  beforeEach(() => {
+    spyOn(UserService, 'isLoggedIn').and.returnValue(false);
+    spyOn(UserService, 'isAdmin').and.returnValue(false);
+    http = jasmine.createSpyObj<HttpService>('HttpService', ['saveGlobalSettings']);
+    http.saveGlobalSettings.and.returnValue(of({message: 'Saved'}));
+    service = new SettingsService(http, {role$: of(null)} as unknown as UserService, {} as NotificationService);
+  });
+
+  it('omits SearXNG when neither the backend nor a page has set it', () => {
+    service.saveGlobalSettings({plugins: {geolite: {enabled: true}}}).subscribe();
+    expect('searxng' in http.saveGlobalSettings.calls.mostRecent().args[0].plugins).toBeFalse();
+  });
+
+  it('keeps the saved SearXNG settings when saving other global settings', () => {
+    const searxng = {enabled: true, base_url: 'http://searxng:8080', target_workspace_id: 7, queries: ['proxy list'], auto_tag_ids: [3]};
+    service.saveGlobalSettings({plugins: {searxng}}).subscribe();
+    service.saveGlobalSettings({plugins: {geolite: {enabled: true}}}).subscribe();
+    expect(http.saveGlobalSettings.calls.mostRecent().args[0].plugins.searxng).toEqual(jasmine.objectContaining(searxng));
+  });
+});
