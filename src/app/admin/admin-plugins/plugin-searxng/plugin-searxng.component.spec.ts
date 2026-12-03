@@ -59,6 +59,9 @@ describe('PluginSearXNGComponent', () => {
 
   it('starts from the backend defaults on a backend that has no SearXNG settings yet', () => {
     expect(component.form.controls.enabled.value).toBeFalse();
+    expect(component.form.controls.respect_robots_txt.value).toBeTrue();
+    expect(component.form.controls.time_range.value).toBe('');
+    expect(component.form.controls.pages_per_query.value).toBe(2);
     expect(parseQueries(component.form.controls.queries.value)).toEqual(SEARXNG_DEFAULTS.queries);
     expect(component.form.controls.request_timeout_seconds.value).toBe(15);
     expect(component.state()).toEqual({tone: 'off', label: 'Off'});
@@ -95,18 +98,31 @@ describe('PluginSearXNGComponent', () => {
     expect(parseEngines(' Google, bing ,google,')).toEqual(['google', 'bing']);
   });
 
-  it('saves normalized settings with the timeout in milliseconds', () => {
+  it('saves normalized settings with the timeout in milliseconds and robots.txt preference', () => {
     component.form.patchValue({
       enabled: true, base_url: ' http://searxng:8080/ ', target_workspace_id: 7, auto_tag_ids: [3],
-      queries: ' proxy list \n\nproxy list\nsocks5 txt', engines: 'Google, bing', request_timeout_seconds: 20
+      queries: ' proxy list \n\nproxy list\nsocks5 txt', engines: 'Google, bing', request_timeout_seconds: 20,
+      respect_robots_txt: false
     });
-    component.form.markAsDirty();
+    component.form.controls.respect_robots_txt.markAsDirty();
+    expect(component.unsavedSummary).toContain('robots.txt check');
     component.onSubmit();
     expect(save).toHaveBeenCalledWith({plugins: {searxng: jasmine.objectContaining({
       enabled: true, base_url: 'http://searxng:8080', target_workspace_id: 7, auto_tag_ids: [3],
-      queries: ['proxy list', 'socks5 txt'], engines: ['google', 'bing'], request_timeout_ms: 20000
+      queries: ['proxy list', 'socks5 txt'], engines: ['google', 'bing'], request_timeout_ms: 20000,
+      respect_robots_txt: false
     })}});
     expect(component.form.pristine).toBeTrue();
+  });
+
+  it('preserves explicit false and defaults missing respect_robots_txt to true', () => {
+    settings$.next({plugins: {searxng: {...activeSettings, respect_robots_txt: false}}} as unknown as GlobalSettings);
+    expect(component.form.controls.respect_robots_txt.value).toBeFalse();
+
+    const withoutRobots = {...activeSettings} as Partial<typeof activeSettings>;
+    delete withoutRobots.respect_robots_txt;
+    settings$.next({plugins: {searxng: withoutRobots}} as unknown as GlobalSettings);
+    expect(component.form.controls.respect_robots_txt.value).toBeTrue();
   });
 
   it('drops tags that do not belong to a newly chosen workspace', () => {

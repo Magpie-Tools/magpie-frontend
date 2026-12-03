@@ -105,12 +105,14 @@
       <details class="strip-help">
         <summary>How discovery works</summary>
         <p>
-          Each run sends your queries to your SearXNG instance and subscribes the target workspace to result pages that
-          look like proxy lists. The scraper then fetches them like any other source.
+          Each run sends your queries to your SearXNG instance, expands GitHub and GitLab repositories, folders, and
+          Gists into raw proxy-list URLs, and probes candidates before subscribing to confirm they contain valid public
+          proxies. Candidates without enough valid proxies go straight into cooldown.
         </p>
         <p>
-          Discovered sources are fetched from public addresses only, even if private network egress is allowed, and
-          proxies on private or reserved addresses are dropped. The website blacklist and the robots.txt setting still apply.
+          Discovered sources are probed and fetched from public addresses only, even if private network egress is
+          allowed, and proxies on private or reserved addresses are dropped. Pre-subscription probing follows the
+          plugin's robots.txt setting; scheduled scrapes follow the global scraper setting and website blacklist.
         </p>
         <p>
           A source is removed after repeated empty or failed scrapes, or when every proxy it found is dead once the grace
@@ -241,6 +243,15 @@
             </div>
             <p class="field-hint" id="searxng-pages-help">1 to 5.</p>
           </div>
+          <label class="check-row" for="searxng-respect-robots">
+            <span>
+              <strong>Check robots.txt</strong>
+              <span class="check-row__desc">
+                Skip candidates whose robots.txt disallows scraping before subscribing them. Scheduled scrapes still follow the global scraper setting.
+              </span>
+            </span>
+            <hlm-switch inputId="searxng-respect-robots" formControlName="respect_robots_txt" aria-label="Check robots.txt before subscribing" />
+          </label>
         </div>
       </div>
 
