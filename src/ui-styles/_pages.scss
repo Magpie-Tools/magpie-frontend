@@ -196,11 +196,6 @@ $fields: '[hlmInput], input[type="number"], textarea, [data-slot="select-trigger
 
   .source-insights { border-left-color: var(--ui-line); }
 
-  .scrape-error {
-    font-size: var(--ui-fs-sm);
-    border-radius: var(--ui-radius-sm);
-  }
-
   // Sticky save bar under settings forms.
   .save-dock {
     padding: 10px 12px 10px 16px;

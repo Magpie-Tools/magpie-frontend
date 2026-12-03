@@ -61,33 +61,30 @@ export function sharePercent(count: number, total: number): string {
   return `${percent}%`;
 }
 
-export interface ScrapeCycle {
-  /** How far the source is between its last and next scrape, 0 to 100. */
-  progress: number;
+export interface NextScrape {
   /** Time left until the next scrape, e.g. "3 h 45 min"; null when none is scheduled or it is due. */
   countdown: string | null;
   /** The scheduled time has passed and the scrape has not been recorded yet. */
   due: boolean;
 }
 
-export function scrapeCycle(
-  lastScrapedAt: string | null | undefined,
-  nextScrapeAt: string | null | undefined,
-  now: number,
-): ScrapeCycle {
+export function nextScrape(nextScrapeAt: string | null | undefined, now: number): NextScrape {
   const next = nextScrapeAt ? Date.parse(nextScrapeAt) : NaN;
   if (Number.isNaN(next)) {
-    return {progress: 0, countdown: null, due: false};
+    return {countdown: null, due: false};
   }
-  if (next <= now) {
-    return {progress: 100, countdown: null, due: true};
-  }
+  return next <= now
+    ? {countdown: null, due: true}
+    : {countdown: formatCountdown(next - now), due: false};
+}
 
-  const last = lastScrapedAt ? Date.parse(lastScrapedAt) : NaN;
-  const progress = Number.isNaN(last) || last >= next
-    ? 0
-    : Math.min(100, Math.max(0, ((now - last) / (next - last)) * 100));
-  return {progress, countdown: formatCountdown(next - now), due: false};
+/**
+ * Drops the request prefix of an HTTP client error (`Get "https://…": `), since the page already
+ * shows the source URL, so the reason stays visible when the text is cut off.
+ */
+export function scrapeErrorSummary(error: string): string {
+  const reason = error.replace(/^[A-Z][a-z]+ "[^"]*": /, '');
+  return reason === error ? error : reason.charAt(0).toUpperCase() + reason.slice(1);
 }
 
 /** Rounds up to whole minutes, so a countdown never reads "0 min" before the scrape is due. */

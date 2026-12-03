@@ -127,8 +127,8 @@ describe('ScrapeSourceDetailComponent', () => {
   it('shows scraping errors independently of proxy health', () => {
     component.detail.update(detail => detail ? {...detail, last_scrape_status: 'error', last_scrape_error: 'source returned HTTP 503'} : null);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('app-detail-status-banner').textContent).toContain('Scrape failed');
-    expect(fixture.nativeElement.querySelector('.scrape-error').textContent).toContain('HTTP 503');
+    expect(fixture.nativeElement.querySelector('.scrape-status').textContent).toContain('Scrape failed');
+    expect(fixture.nativeElement.querySelector('.scrape-event__error').textContent).toContain('HTTP 503');
   });
 
   it('shows the next scrape and provider delay separately from the last result', () => {
@@ -140,12 +140,21 @@ describe('ScrapeSourceDetailComponent', () => {
       scrape_schedule_reason: 'Provider requested a delay with Retry-After',
     } : null);
     fixture.detectChanges();
-    const cycle = fixture.nativeElement.querySelector('.scrape-cycle').textContent;
-    expect(cycle).toContain('Next scrape');
-    expect(cycle).toContain('2026');
+    const events = fixture.nativeElement.querySelector('.scrape-events').textContent;
+    expect(events).toContain('Next scrape');
+    expect(events).toContain('2026');
     expect(fixture.nativeElement.querySelector('.source-facts').textContent)
       .toContain('Provider requested a delay with Retry-After');
-    expect(fixture.nativeElement.querySelector('app-detail-status-banner').textContent).toContain('Scrape failed');
+    expect(fixture.nativeElement.querySelector('.scrape-status').textContent).toContain('Scrape failed');
+  });
+
+  it('shows a source that has not been scraped yet', () => {
+    const events: HTMLElement = fixture.nativeElement.querySelector('.scrape-events');
+    expect(events.textContent).toContain('Waiting for scrape');
+    expect(events.textContent).toContain('Not scraped yet');
+    expect(events.textContent).toContain('Pending');
+    expect(events.querySelector('time')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.scrape-stats strong').textContent).toBe('—');
   });
 
   it('draws one health cell per percent and keeps a single alive proxy visible', () => {
