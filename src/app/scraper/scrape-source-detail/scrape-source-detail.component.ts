@@ -4,8 +4,8 @@ import {HlmPopoverImports} from '@spartan-ng/helm/popover';
 import {TablePageEvent} from '../../shared/ui/pagination.component';
 import {loadProxyFilterOptions} from '../../shared/proxy-filter-options';
 import {SourceFetchModeComponent} from '../source-fetch-mode/source-fetch-mode.component';
-import {DetailStatusBannerComponent} from '../../shared/detail-status-banner/detail-status-banner.component';
-import {scrapeStatusLabel, scrapeStatusTone} from '../../models/ScrapeSourceStatus';
+import {formatTimeAgo} from '../../shared/time-ago';
+import {scrapeStatusIcon, scrapeStatusLabel, scrapeStatusTone} from '../../models/ScrapeSourceStatus';
 import {Component, OnDestroy, OnInit, computed, effect, inject, signal} from '@angular/core';
 import {BreadcrumbService} from '../../services/breadcrumb.service';
 import { CommonModule, DatePipe, NgClass } from '@angular/common';
@@ -51,7 +51,7 @@ import {ProxyTagService} from '../../services/proxy-tag.service';
 import {ProxyTagManagerComponent} from '../../shared/proxy-tag-manager/proxy-tag-manager.component';
 import {WorkspaceService} from '../../services/workspace.service';
 import {SourceAutoTagsComponent} from '../source-auto-tags/source-auto-tags.component';
-import {healthShareCells, scrapeCycle, sharePercent} from './source-overview';
+import {healthShareCells, nextScrape, scrapeErrorSummary, sharePercent} from './source-overview';
 
 type ReputationLabel = 'good' | 'neutral' | 'poor' | 'unknown';
 
@@ -63,7 +63,6 @@ type ReputationLabel = 'good' | 'neutral' | 'poor' | 'unknown';
     HlmPopoverImports,
     HlmTooltip,
     CommonModule,
-    DetailStatusBannerComponent,
     SourceFetchModeComponent,
     SourceAutoTagsComponent,
     RouterLink,
@@ -87,13 +86,19 @@ export class ScrapeSourceDetailComponent implements OnInit, OnDestroy {
   savingAutoTags = signal(false);
   sourceId = signal<number | undefined>(undefined);
   detail = signal<ScrapeSourceDetail | null>(null);
-  /** Current time, refreshed on a timer so the scrape cycle keeps moving while the page is open. */
+  readonly scrapeStatusIcon = scrapeStatusIcon;
   readonly scrapeStatusLabel = scrapeStatusLabel;
   readonly scrapeStatusTone = scrapeStatusTone;
+  readonly scrapeErrorSummary = scrapeErrorSummary;
+  /** Current time, refreshed on a timer so the scrape times stay current while the page is open. */
   private readonly now = signal(Date.now());
   private clockIntervalId?: ReturnType<typeof setInterval>;
-  readonly scrapeCycle = computed(() =>
-    scrapeCycle(this.detail()?.last_scraped_at, this.detail()?.next_scrape_at, this.now()));
+  readonly nextScrape = computed(() => nextScrape(this.detail()?.next_scrape_at, this.now()));
+  /** e.g. "12 min ago" or "Just now". */
+  readonly lastScrapeAgo = computed(() => {
+    const ago = formatTimeAgo(this.detail()?.last_scraped_at, this.now());
+    return ago ? ago[0].toUpperCase() + ago.slice(1) : '';
+  });
   readonly healthCells = computed(() => {
     const detail = this.detail();
     return healthShareCells(detail?.alive_count ?? 0, detail?.dead_count ?? 0, detail?.unknown_count ?? 0);
@@ -219,8 +224,8 @@ export class ScrapeSourceDetailComponent implements OnInit, OnDestroy {
     return sharePercent(count, this.totalProxies);
   }
 
-  /** A time on the current day is shown without its date in the scrape cycle. */
-  cycleTimeFormat(value: string | null | undefined): string | undefined {
+  /** A scrape time on the current day is shown without its date. */
+  scrapeTimeFormat(value: string | null | undefined): string | undefined {
     return value && new Date(value).toDateString() === new Date(this.now()).toDateString() ? 'HH:mm' : undefined;
   }
 
