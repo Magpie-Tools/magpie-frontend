@@ -184,10 +184,8 @@ input {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  --panel-pad-block: clamp(1.1rem, 2vw, 1.5rem);
-  --panel-pad-inline: clamp(1.1rem, 2vw, 1.6rem);
   gap: .85rem;
-  padding: var(--panel-pad-block) var(--panel-pad-inline);
+  padding: clamp(1.1rem, 2vw, 1.5rem) clamp(1.1rem, 2vw, 1.6rem);
 }
 
 .health-panel,
@@ -195,97 +193,89 @@ input {
   border-left: 1px solid rgba(255, 255, 255, .08);
 }
 
-.scrape-panel {
-  gap: 1.375rem;
+// The last scrape with its result, then the next one. An error takes the place of the last scrape's note.
+.scrape-events { display: grid; }
 
-  // The latest-scrape band spans the panel edge to edge, so it bleeds out of the panel padding.
-  app-detail-status-banner {
-    --status-banner-inset-block: var(--panel-pad-block);
-    --status-banner-inset-inline: var(--panel-pad-inline);
+.scrape-event {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .55rem 0;
+
+  &:first-child { padding-top: 0; }
+
+  & + & {
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    padding-bottom: 0;
   }
-}
-
-.scrape-error {
-  display: flex;
-  align-items: flex-start;
-  gap: .45rem;
-  margin-top: -.75rem;
-  color: #e8a0a6;
-  font-size: 0.75rem;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-
-  i { flex: 0 0 auto; margin-top: .15rem; font-size: .65rem; }
-  span { min-width: 0; }
-}
-
-.scrape-figures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .875rem clamp(1.75rem, 5cqi, 4rem);
 
   strong {
-    color: #fff;
-    font-size: 2.125rem;
-    font-weight: 620;
-    letter-spacing: -.05em;
-    line-height: 1.05;
+    color: rgba(255, 255, 255, .92);
+    font-size: .85rem;
+    font-weight: 590;
+    letter-spacing: -.02em;
   }
 }
 
-// Where the source sits between its last scrape and the next one.
-.scrape-cycle {
+.scrape-event__main,
+.scrape-event__time {
   display: grid;
-  gap: .625rem;
-  margin-top: auto;
+  align-content: start;
+  gap: .15rem;
 }
 
-.scrape-cycle__heading,
-.scrape-cycle__ends {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: .25rem 1rem;
+.scrape-event__main {
+  min-width: 0;
+  justify-items: start;
 }
 
-.scrape-cycle__heading b {
-  color: #fff;
-  font-weight: 600;
+.scrape-event__time {
+  flex: none;
+  justify-items: end;
+  text-align: right;
 }
 
-.scrape-cycle__track {
-  position: relative;
-  height: .375rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .075);
-}
-
-.scrape-cycle__fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--cycle-progress);
-  border-radius: inherit;
-  background: rgba(var(--theme-primary-300-rgb), .85);
-}
-
-// Kept inside the track at both ends.
-.scrape-cycle__now {
-  position: absolute;
-  top: 50%;
-  left: clamp(.3rem, var(--cycle-progress), calc(100% - .3rem));
-  width: .6rem;
-  height: .6rem;
-  border-radius: 50%;
-  background: #fff;
-  transform: translate(-50%, -50%);
-}
-
-.scrape-cycle__ends {
+.scrape-event__note,
+.scrape-event time {
   color: var(--detail-muted);
-  font-size: 0.72rem;
+  font-size: .72rem;
+}
 
-  span span { font-family: "Geist Mono", "SFMono-Regular", Consolas, monospace; }
+.scrape-event time { font-family: "Geist Mono", "SFMono-Regular", Consolas, monospace; }
+
+.scrape-event .scrape-status {
+  --tone: var(--ink-muted);
+  --tone-fg: #d8dee7;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--tone-fg);
+
+  &[data-tone='good'] { --tone: var(--status-good); --tone-fg: var(--status-good-fg); }
+  &[data-tone='warn'] { --tone: var(--status-warn); --tone-fg: var(--status-warn-fg); }
+  &[data-tone='bad'] { --tone: var(--status-bad); --tone-fg: var(--status-bad-fg); }
+
+  .icon {
+    flex: none;
+    color: var(--tone);
+    font-size: 1rem;
+  }
+}
+
+.scrape-event__error {
+  display: -webkit-box;
+  overflow: hidden;
+  color: rgba(255, 255, 255, .68);
+  font-size: .75rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.scrape-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: auto;
 }
 
 // One cell per percent of the linked proxies, coloured like the proxy availability grid.

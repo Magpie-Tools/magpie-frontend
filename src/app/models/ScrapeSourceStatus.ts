@@ -18,3 +18,12 @@ export function scrapeStatusTone(status?: string): 'good' | 'warn' | 'bad' | 'ne
     default: return 'neutral';
   }
 }
+
+export function scrapeStatusIcon(status?: string): string {
+  switch (scrapeStatusTone(status)) {
+    case 'good': return 'icon-circle-check';
+    case 'warn': return 'icon-circle-alert';
+    case 'bad': return 'icon-circle-x';
+    default: return 'icon-circle-minus';
+  }
+}

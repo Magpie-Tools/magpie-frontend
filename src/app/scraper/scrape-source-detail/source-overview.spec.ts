@@ -1,4 +1,4 @@
-import {formatCountdown, healthShareCells, scrapeCycle, sharePercent} from './source-overview';
+import {formatCountdown, healthShareCells, nextScrape, scrapeErrorSummary, sharePercent} from './source-overview';
 
 describe('source overview', () => {
   const count = (cells: string[], state: string) => cells.filter(cell => cell === state).length;
@@ -43,30 +43,30 @@ describe('source overview', () => {
     });
   });
 
-  describe('scrapeCycle', () => {
-    const last = '2026-11-12T17:07:00Z';
+  describe('nextScrape', () => {
     const next = '2026-11-12T22:07:00Z';
 
-    it('reports progress and the time left between two scrapes', () => {
-      const cycle = scrapeCycle(last, next, Date.parse('2026-11-12T18:22:00Z'));
-      expect(cycle.progress).toBe(25);
-      expect(cycle.countdown).toBe('3 h 45 min');
-      expect(cycle.due).toBeFalse();
+    it('reports the time left until the next scrape', () => {
+      expect(nextScrape(next, Date.parse('2026-11-12T18:22:00Z'))).toEqual({countdown: '3 h 45 min', due: false});
     });
 
     it('marks a scheduled time in the past as due', () => {
-      expect(scrapeCycle(last, next, Date.parse('2026-11-12T22:08:00Z')))
-        .toEqual({progress: 100, countdown: null, due: true});
-    });
-
-    it('counts down without progress before the first scrape', () => {
-      const cycle = scrapeCycle(null, next, Date.parse('2026-11-12T21:37:00Z'));
-      expect(cycle.progress).toBe(0);
-      expect(cycle.countdown).toBe('30 min');
+      expect(nextScrape(next, Date.parse('2026-11-12T22:08:00Z'))).toEqual({countdown: null, due: true});
     });
 
     it('has nothing to show when no scrape is scheduled', () => {
-      expect(scrapeCycle(last, null, Date.now())).toEqual({progress: 0, countdown: null, due: false});
+      expect(nextScrape(null, Date.now())).toEqual({countdown: null, due: false});
+    });
+  });
+
+  describe('scrapeErrorSummary', () => {
+    it('drops the request prefix and keeps the reason', () => {
+      expect(scrapeErrorSummary('Get "https://example.com/list.txt": context deadline exceeded'))
+        .toBe('Context deadline exceeded');
+    });
+
+    it('keeps other errors unchanged', () => {
+      expect(scrapeErrorSummary('source returned HTTP 503')).toBe('source returned HTTP 503');
     });
   });
 
