@@ -84,7 +84,7 @@ export class AdminPluginsComponent implements OnInit, OnDestroy {
       id: 'searxng',
       name: 'SearXNG',
       provides: 'Proxy source discovery',
-      logo: 'https://www.google.com/s2/favicons?domain=searxng.org&sz=64',
+      logo: 'assets/brand-icons/searxng.svg',
       route: '/plugins/searxng',
       keyName: 'instance URL'
     }
