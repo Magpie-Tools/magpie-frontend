@@ -26,13 +26,15 @@ export const SEARXNG_DEFAULTS: SearXNGPluginSettings = {
   base_url: '',
   target_workspace_id: 0,
   queries: [
-    '"raw.githubusercontent.com" "proxy" "txt" http OR socks5',
+    'site:raw.githubusercontent.com "http.txt" OR "socks5.txt" OR "socks4.txt" proxy',
     'site:github.com "proxy list" "http.txt" OR "socks5.txt"',
-    'site:gist.github.com "proxy" "http" OR "socks5"'
+    'site:github.com inurl:/blob/ "proxies.txt" OR "http.txt" OR "socks5.txt" proxy',
+    'site:gist.github.com "proxy" "http" OR "socks5"',
+    'site:gitlab.com "proxy" "http.txt" OR "socks5.txt" OR "proxies.txt"'
   ],
   engines: [],
-  time_range: 'week',
-  pages_per_query: 1,
+  time_range: '',
+  pages_per_query: 2,
   interval_minutes: 360,
   max_active_sources: 100,
   max_new_sources_per_run: 20,
@@ -40,7 +42,8 @@ export const SEARXNG_DEFAULTS: SearXNGPluginSettings = {
   prune_after_hours: 48,
   cooldown_hours: 168,
   auto_tag_ids: [],
-  request_timeout_ms: 15000
+  request_timeout_ms: 15000,
+  respect_robots_txt: true
 };
 
 // Limits the backend enforces (internal/config/searxng.go).
@@ -198,6 +201,7 @@ export class PluginSearXNGComponent implements OnInit, OnDestroy {
     engines: 'engines',
     time_range: 'time range',
     pages_per_query: 'result pages',
+    respect_robots_txt: 'robots.txt check',
     interval_minutes: 'run interval',
     max_active_sources: 'source limit',
     max_new_sources_per_run: 'new sources per run',
@@ -216,8 +220,9 @@ export class PluginSearXNGComponent implements OnInit, OnDestroy {
       auto_tag_ids: [[] as number[]],
       queries: ['', [queriesValidator]],
       engines: ['', [enginesValidator]],
-      time_range: ['week' as SearXNGTimeRange],
-      pages_per_query: [1, whole(1, 5)],
+      time_range: ['' as SearXNGTimeRange],
+      pages_per_query: [2, whole(1, 5)],
+      respect_robots_txt: true,
       interval_minutes: [360, whole(15, 10080)],
       max_active_sources: [100, whole(1, 1000)],
       max_new_sources_per_run: [20, whole(1, 200)],
@@ -358,7 +363,8 @@ export class PluginSearXNGComponent implements OnInit, OnDestroy {
       prune_after_hours: raw.prune_after_hours,
       cooldown_hours: raw.cooldown_hours,
       auto_tag_ids: [...raw.auto_tag_ids],
-      request_timeout_ms: raw.request_timeout_seconds * 1000
+      request_timeout_ms: raw.request_timeout_seconds * 1000,
+      respect_robots_txt: raw.respect_robots_txt
     };
     this.saving.set(true);
     this.settings.saveGlobalSettings({plugins: {searxng}})
@@ -475,6 +481,7 @@ export class PluginSearXNGComponent implements OnInit, OnDestroy {
       engines: (saved.engines ?? []).join(', '),
       time_range: saved.time_range ?? '',
       pages_per_query: saved.pages_per_query,
+      respect_robots_txt: saved.respect_robots_txt ?? SEARXNG_DEFAULTS.respect_robots_txt,
       interval_minutes: saved.interval_minutes,
       max_active_sources: saved.max_active_sources,
       max_new_sources_per_run: saved.max_new_sources_per_run,
