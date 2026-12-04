@@ -166,11 +166,10 @@
             <select
               id="workspace-select"
               class="workspace-switcher__select"
-              [value]="current.id"
               (change)="onWorkspaceChange($event)"
             >
               @for (workspace of workspaces.workspaces(); track workspace.id) {
-                <option [value]="workspace.id">{{ workspace.name }}</option>
+                <option [value]="workspace.id" [selected]="workspace.id === current.id">{{ workspace.name }}</option>
               }
             </select>
             <i class="icon icon-chevron-down" aria-hidden="true"></i>
