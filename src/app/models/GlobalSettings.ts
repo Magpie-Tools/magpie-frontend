@@ -132,6 +132,7 @@ export interface SearXNGPluginSettings {
   auto_tag_ids: number[];
   request_timeout_ms: number;
   respect_robots_txt: boolean;
+  github_token: string;
 }
 
 /** idle (never ran), success, partial (some queries failed), capped (source limit reached) or error. */

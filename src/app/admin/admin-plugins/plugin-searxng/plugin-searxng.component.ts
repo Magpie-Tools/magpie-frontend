@@ -16,6 +16,7 @@ import {
   SearXNGTimeRange,
   SearXNGWorkspace
 } from '../../../models/GlobalSettings';
+import {PasswordComponent} from '../../../shared/ui/password.component';
 import {SelectComponent} from '../../../shared/ui/select.component';
 import {TIMESTAMP_FORMAT} from '../../../shared/date-formats';
 import {formatTimeAgo} from '../../../shared/time-ago';
@@ -43,7 +44,8 @@ export const SEARXNG_DEFAULTS: SearXNGPluginSettings = {
   cooldown_hours: 168,
   auto_tag_ids: [],
   request_timeout_ms: 15000,
-  respect_robots_txt: true
+  respect_robots_txt: true,
+  github_token: ''
 };
 
 // Limits the backend enforces (internal/config/searxng.go).
@@ -51,7 +53,9 @@ const MAX_QUERIES = 20;
 const MAX_QUERY_LENGTH = 256;
 const MAX_ENGINES = 20;
 const MAX_AUTO_TAGS = 20;
+const MAX_GITHUB_TOKEN_LENGTH = 512;
 const ENGINE_NAME = /^[A-Za-z0-9 ._-]{1,64}$/;
+const GITHUB_TOKEN_INVALID_CHARS = /[\x00-\x20\x7f]/;
 const RUN_POLL_MS = 5000;
 const RUN_POLL_LIMIT = 120; // stop showing a run as in progress after 10 minutes
 
@@ -112,10 +116,21 @@ function baseURLValidator(control: AbstractControl): ValidationErrors | null {
   }
 }
 
+function githubTokenValidator(control: AbstractControl): ValidationErrors | null {
+  const value = String(control.value ?? '').trim();
+  if (!value) {
+    return null;
+  }
+  if ([...value].length > MAX_GITHUB_TOKEN_LENGTH) {
+    return {tooLong: true};
+  }
+  return GITHUB_TOKEN_INVALID_CHARS.test(value) ? {invalidChars: true} : null;
+}
+
 @Component({
   selector: 'app-plugin-searxng',
   standalone: true,
-  imports: [DecimalPipe, ReactiveFormsModule, RouterLink, HlmButton, HlmInput, HlmSwitch, SelectComponent],
+  imports: [DecimalPipe, ReactiveFormsModule, RouterLink, HlmButton, HlmInput, HlmSwitch, PasswordComponent, SelectComponent],
   templateUrl: './plugin-searxng.component.html',
   styleUrls: ['../plugin-detail.scss', './plugin-searxng.component.scss']
 })
@@ -195,6 +210,7 @@ export class PluginSearXNGComponent implements OnInit, OnDestroy {
     enabled: 'enabled',
     base_url: 'instance URL',
     request_timeout_seconds: 'request timeout',
+    github_token: 'GitHub token',
     target_workspace_id: 'target workspace',
     auto_tag_ids: 'tags',
     queries: 'search queries',
@@ -216,6 +232,7 @@ export class PluginSearXNGComponent implements OnInit, OnDestroy {
       enabled: false,
       base_url: ['', [baseURLValidator]],
       request_timeout_seconds: [15, whole(1, 60)],
+      github_token: ['', [githubTokenValidator]],
       target_workspace_id: [0],
       auto_tag_ids: [[] as number[]],
       queries: ['', [queriesValidator]],
@@ -308,6 +325,13 @@ export class PluginSearXNGComponent implements OnInit, OnDestroy {
     return '';
   }
 
+  get githubTokenError(): string {
+    const errors = this.form.controls.github_token.errors;
+    if (errors?.['tooLong']) { return `Keep the GitHub token to ${MAX_GITHUB_TOKEN_LENGTH} characters.`; }
+    if (errors?.['invalidChars']) { return 'GitHub tokens cannot contain spaces or control characters.'; }
+    return '';
+  }
+
   get queryCount(): number {
     return parseQueries(this.form.controls.queries.value).length;
   }
@@ -319,6 +343,7 @@ export class PluginSearXNGComponent implements OnInit, OnDestroy {
     if (this.missingTarget) { return 'Choose a target workspace or turn the plugin off to save.'; }
     if (this.missingQueries) { return 'Add a search query or turn the plugin off to save.'; }
     if (this.form.controls.base_url.invalid) { return this.baseURLError; }
+    if (this.form.controls.github_token.invalid) { return this.githubTokenError; }
     if (this.form.controls.queries.invalid) { return this.queriesError; }
     if (this.form.controls.engines.invalid) { return this.enginesError; }
     if (this.tooManyTags) { return `Choose at most ${MAX_AUTO_TAGS} tags.`; }
@@ -364,7 +389,8 @@ export class PluginSearXNGComponent implements OnInit, OnDestroy {
       cooldown_hours: raw.cooldown_hours,
       auto_tag_ids: [...raw.auto_tag_ids],
       request_timeout_ms: raw.request_timeout_seconds * 1000,
-      respect_robots_txt: raw.respect_robots_txt
+      respect_robots_txt: raw.respect_robots_txt,
+      github_token: raw.github_token.trim()
     };
     this.saving.set(true);
     this.settings.saveGlobalSettings({plugins: {searxng}})
@@ -475,6 +501,7 @@ export class PluginSearXNGComponent implements OnInit, OnDestroy {
       enabled: saved.enabled,
       base_url: saved.base_url ?? '',
       request_timeout_seconds: Math.round((saved.request_timeout_ms || SEARXNG_DEFAULTS.request_timeout_ms) / 1000),
+      github_token: saved.github_token ?? '',
       target_workspace_id: saved.target_workspace_id || 0,
       auto_tag_ids: [...(saved.auto_tag_ids ?? [])],
       queries: (saved.queries ?? []).join('\n'),
