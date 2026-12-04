@@ -60,6 +60,7 @@ describe('PluginSearXNGComponent', () => {
   it('starts from the backend defaults on a backend that has no SearXNG settings yet', () => {
     expect(component.form.controls.enabled.value).toBeFalse();
     expect(component.form.controls.respect_robots_txt.value).toBeTrue();
+    expect(component.form.controls.github_token.value).toBe('');
     expect(component.form.controls.time_range.value).toBe('');
     expect(component.form.controls.pages_per_query.value).toBe(2);
     expect(parseQueries(component.form.controls.queries.value)).toEqual(SEARXNG_DEFAULTS.queries);
@@ -88,7 +89,7 @@ describe('PluginSearXNGComponent', () => {
     expect(component.form.controls.base_url.valid).toBeTrue();
   });
 
-  it('validates query and engine limits', () => {
+  it('validates query, engine, and GitHub token limits', () => {
     component.form.patchValue({queries: Array.from({length: 21}, (_, i) => `q${i}`).join('\n')});
     expect(component.queriesError).toContain('at most 20');
     component.form.patchValue({queries: 'x'.repeat(257)});
@@ -96,33 +97,46 @@ describe('PluginSearXNGComponent', () => {
     component.form.patchValue({queries: 'ok', engines: 'google, bing!'});
     expect(component.enginesError).toContain('letters');
     expect(parseEngines(' Google, bing ,google,')).toEqual(['google', 'bing']);
+
+    component.form.patchValue({engines: '', github_token: 'x'.repeat(513)});
+    expect(component.githubTokenError).toContain('512 characters');
+    expect(component.blockedReason).toContain('512 characters');
+    component.form.patchValue({github_token: 'ghp_abc def'});
+    expect(component.githubTokenError).toContain('spaces or control characters');
+    component.form.patchValue({github_token: '  github_pat_valid_123  '});
+    expect(component.form.controls.github_token.valid).toBeTrue();
   });
 
-  it('saves normalized settings with the timeout in milliseconds and robots.txt preference', () => {
+  it('saves normalized settings with the timeout in milliseconds, robots.txt preference, and trimmed GitHub token', () => {
     component.form.patchValue({
       enabled: true, base_url: ' http://searxng:8080/ ', target_workspace_id: 7, auto_tag_ids: [3],
       queries: ' proxy list \n\nproxy list\nsocks5 txt', engines: 'Google, bing', request_timeout_seconds: 20,
-      respect_robots_txt: false
+      respect_robots_txt: false, github_token: '  github_pat_example_123  '
     });
     component.form.controls.respect_robots_txt.markAsDirty();
+    component.form.controls.github_token.markAsDirty();
     expect(component.unsavedSummary).toContain('robots.txt check');
+    expect(component.unsavedSummary).toContain('GitHub token');
     component.onSubmit();
     expect(save).toHaveBeenCalledWith({plugins: {searxng: jasmine.objectContaining({
       enabled: true, base_url: 'http://searxng:8080', target_workspace_id: 7, auto_tag_ids: [3],
       queries: ['proxy list', 'socks5 txt'], engines: ['google', 'bing'], request_timeout_ms: 20000,
-      respect_robots_txt: false
+      respect_robots_txt: false, github_token: 'github_pat_example_123'
     })}});
     expect(component.form.pristine).toBeTrue();
   });
 
-  it('preserves explicit false and defaults missing respect_robots_txt to true', () => {
-    settings$.next({plugins: {searxng: {...activeSettings, respect_robots_txt: false}}} as unknown as GlobalSettings);
+  it('preserves explicit values and defaults missing respect_robots_txt and github_token from older backends', () => {
+    settings$.next({plugins: {searxng: {...activeSettings, respect_robots_txt: false, github_token: 'ghp_saved'}}} as unknown as GlobalSettings);
     expect(component.form.controls.respect_robots_txt.value).toBeFalse();
+    expect(component.form.controls.github_token.value).toBe('ghp_saved');
 
-    const withoutRobots = {...activeSettings} as Partial<typeof activeSettings>;
-    delete withoutRobots.respect_robots_txt;
-    settings$.next({plugins: {searxng: withoutRobots}} as unknown as GlobalSettings);
+    const withoutNewFields = {...activeSettings} as Partial<typeof activeSettings>;
+    delete withoutNewFields.respect_robots_txt;
+    delete withoutNewFields.github_token;
+    settings$.next({plugins: {searxng: withoutNewFields}} as unknown as GlobalSettings);
     expect(component.form.controls.respect_robots_txt.value).toBeTrue();
+    expect(component.form.controls.github_token.value).toBe('');
   });
 
   it('drops tags that do not belong to a newly chosen workspace', () => {
