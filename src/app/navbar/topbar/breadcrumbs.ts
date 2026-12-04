@@ -55,10 +55,10 @@ export function buildTopbarBreadcrumbs(url: string, detailLabel?: string | null)
   return segments.map(segment => ({label: formatRouteLabel(segment)}));
 }
 
-/** The document title for a URL, such as "Proxies · Magpie". */
+/** The document title for a URL, such as "Proxies · Maglane". */
 export function buildDocumentTitle(breadcrumbs: readonly TopbarBreadcrumb[]): string {
   const page = breadcrumbs.at(-1)?.label;
-  return page ? `${page} · Magpie` : 'Magpie';
+  return page ? `${page} · Maglane` : 'Maglane';
 }
 
 function formatRouteLabel(segment: string): string {

@@ -228,6 +228,6 @@ export class ExportProxiesComponent implements OnChanges {
   }
 
   private buildFileName(): string {
-    return buildDatedExportFileName('magpie.txt');
+    return buildDatedExportFileName('maglane.txt');
   }
 }

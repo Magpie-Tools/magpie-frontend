@@ -26,7 +26,7 @@ export class AuthInterceptor implements HttpInterceptor {
   ): Observable<HttpEvent<any>> {
     const token: string | null = AuthInterceptor.token || getAuthToken();
     const workspaceId = typeof window !== 'undefined'
-      ? window.localStorage.getItem('magpie-workspace-id')
+      ? window.localStorage.getItem('maglane-workspace-id')
       : null;
 
     const authReq = token

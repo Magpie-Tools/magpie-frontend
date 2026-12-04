@@ -794,7 +794,7 @@
         </section>
       }
       <p class="card-note">
-        <i class="icon icon-info" aria-hidden="true"></i>With an automatic interval, Magpie spreads the remaining allowance over the
+        <i class="icon icon-info" aria-hidden="true"></i>With an automatic interval, Maglane spreads the remaining allowance over the
         rest of the month. A fixed interval runs until the allowance is used up. Without a monthly limit, a fixed interval is
         required. Usage resets on {{ workspace.allowances.period_end | date: "mediumDate" }}.
       </p>
@@ -887,7 +887,7 @@
         >
       } @else {
         <span class="avatar avatar--pending" aria-hidden="true"><i class="icon icon-plus"></i></span>
-        <span class="access-head__text"><span class="dialog-title">Invite a member</span><small>They need an existing Magpie account.</small></span>
+        <span class="access-head__text"><span class="dialog-title">Invite a member</span><small>They need an existing Maglane account.</small></span>
       }
     </span>
   </ng-template>
@@ -1010,7 +1010,7 @@
       }
     } @else if (accessPanel()?.kind === "invite") {
       <form id="workspace-invite-form" class="invite-form" aria-label="Invite a member" (ngSubmit)="sendInvitation()">
-        <label class="field-label" for="workspace-invite-email">Email of an existing Magpie account</label>
+        <label class="field-label" for="workspace-invite-email">Email of an existing Maglane account</label>
         <input
           class="text-input"
           type="email"

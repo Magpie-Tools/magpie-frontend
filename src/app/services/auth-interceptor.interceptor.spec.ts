@@ -7,18 +7,18 @@ describe('AuthInterceptor', () => {
   beforeEach(() => {
     AuthInterceptor.setToken('');
     clearAuthToken();
-    window.localStorage.removeItem('magpie-workspace-id');
+    window.localStorage.removeItem('maglane-workspace-id');
   });
 
   afterEach(() => {
     AuthInterceptor.setToken('');
     clearAuthToken();
-    window.localStorage.removeItem('magpie-workspace-id');
+    window.localStorage.removeItem('maglane-workspace-id');
   });
 
   it('uses the current-tab token after a page reload', () => {
     saveAuthToken('session-token', false);
-    window.localStorage.setItem('magpie-workspace-id', '12');
+    window.localStorage.setItem('maglane-workspace-id', '12');
     let handledRequest: HttpRequest<unknown> | undefined;
     const next: HttpHandler = {
       handle: request => {

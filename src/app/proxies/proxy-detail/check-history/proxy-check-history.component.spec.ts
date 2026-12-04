@@ -24,8 +24,8 @@ describe('ProxyCheckHistoryComponent', () => {
   let getPage: jasmine.Spy<(id: number, query: ProxyStatisticsQuery) => ReturnType<HttpService['getProxyStatisticsPage']>>;
   let el: HTMLElement;
 
-  beforeEach(() => localStorage.removeItem('magpie.proxyCheckHistory.pageSize'));
-  afterEach(() => localStorage.removeItem('magpie.proxyCheckHistory.pageSize'));
+  beforeEach(() => localStorage.removeItem('maglane.proxyCheckHistory.pageSize'));
+  afterEach(() => localStorage.removeItem('maglane.proxyCheckHistory.pageSize'));
 
   async function setup(firstResponse: ProxyStatisticsPage) {
     getPage = jasmine.createSpy('getProxyStatisticsPage').and.returnValue(of(firstResponse));

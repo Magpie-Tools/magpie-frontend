@@ -196,7 +196,7 @@ export class AdminBlacklistComponent implements OnInit, OnDestroy {
     const label = durationLabel(this.form.get('blacklist_timer')?.value ?? DEFAULT_TIMER);
     return label
       ? `Every ${label}.`
-      : `Not set. Magpie uses the default, every ${durationLabel(DEFAULT_TIMER)}.`;
+      : `Not set. Maglane uses the default, every ${durationLabel(DEFAULT_TIMER)}.`;
   }
 
   get canSave(): boolean {

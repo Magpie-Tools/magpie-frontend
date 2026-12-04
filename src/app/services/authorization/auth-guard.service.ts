@@ -41,7 +41,7 @@ export class AuthGuardService implements CanActivate, CanActivateChild {
 
   private storeReturnUrl(returnUrl: string): void {
     if (typeof window !== 'undefined' && returnUrl) {
-      window.sessionStorage.setItem('magpie-return-url', returnUrl);
+      window.sessionStorage.setItem('maglane-return-url', returnUrl);
     }
   }
 

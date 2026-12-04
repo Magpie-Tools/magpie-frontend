@@ -5,7 +5,7 @@ import {Workspace, WorkspaceRole} from '../models/Workspace';
 import {HttpService} from './http.service';
 import {WorkspaceInvitationService} from './workspace-invitation.service';
 
-const workspaceStorageKey = 'magpie-workspace-id';
+const workspaceStorageKey = 'maglane-workspace-id';
 
 @Injectable({providedIn: 'root'})
 export class WorkspaceService {

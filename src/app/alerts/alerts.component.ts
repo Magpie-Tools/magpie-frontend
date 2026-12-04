@@ -368,7 +368,7 @@ export class AlertsComponent {
       case 'email': return 'ops@example.com';
       case 'slack': return 'https://hooks.slack.com/services/…';
       case 'discord': return 'https://discord.com/api/webhooks/…';
-      case 'webhook': return 'https://alerts.example.com/magpie';
+      case 'webhook': return 'https://alerts.example.com/maglane';
     }
   }
   targetHint(kind: AlertChannel): string {
@@ -376,7 +376,7 @@ export class AlertsComponent {
       case 'email': return 'Email delivery requires SMTP to be configured on the server.';
       case 'slack': return 'In Slack, add the Incoming Webhooks app to a channel and copy its webhook URL.';
       case 'discord': return 'In Discord, open Channel settings → Integrations → Webhooks and copy the webhook URL.';
-      case 'webhook': return 'Magpie sends a JSON POST request when an incident opens and when it recovers.';
+      case 'webhook': return 'Maglane sends a JSON POST request when an incident opens and when it recovers.';
     }
   }
   /** Mirrors the server's checks so mistakes show before saving. The server still validates. */

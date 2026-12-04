@@ -31,10 +31,10 @@ const authGuard = [AuthGuardService];
 const loginGuard = [AuthLoginGuardService];
 
 export const routes: Routes = [
-  {path: 'register', component: RegisterComponent, canActivate: loginGuard, title: 'Create account · Magpie'},
-  {path: 'login', component: LoginComponent, canActivate: loginGuard, title: 'Sign in · Magpie'},
-  {path: 'forgot-password', component: ForgotPasswordComponent, title: 'Forgot password · Magpie'},
-  {path: 'reset-password', component: ResetPasswordComponent, title: 'Reset password · Magpie'},
+  {path: 'register', component: RegisterComponent, canActivate: loginGuard, title: 'Create account · Maglane'},
+  {path: 'login', component: LoginComponent, canActivate: loginGuard, title: 'Sign in · Maglane'},
+  {path: 'forgot-password', component: ForgotPasswordComponent, title: 'Forgot password · Maglane'},
+  {path: 'reset-password', component: ResetPasswordComponent, title: 'Reset password · Maglane'},
 
   {path: 'global/checker', component: AdminCheckerComponent, canActivate: authGuard, data: {requiresAdmin: true}},
   {path: 'global/scraper', component: AdminScraperComponent, canActivate: authGuard, data: {requiresAdmin: true}},

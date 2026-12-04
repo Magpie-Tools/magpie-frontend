@@ -36,8 +36,8 @@ interface Completion {
 }
 
 const DEFAULT_SORT: SortState = {field: 'checked', order: 'desc'};
-const PAGE_SIZE_KEY = 'magpie.proxyCheckHistory.pageSize';
-const PAGE_SCROLL_KEY = 'magpie.proxyCheckHistory.pageScrollTarget';
+const PAGE_SIZE_KEY = 'maglane.proxyCheckHistory.pageSize';
+const PAGE_SCROLL_KEY = 'maglane.proxyCheckHistory.pageScrollTarget';
 const PAGE_SIZES = [20, 50, 100];
 const DEFAULT_PERIOD = 0;
 

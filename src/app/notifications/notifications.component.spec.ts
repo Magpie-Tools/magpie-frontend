@@ -19,7 +19,7 @@ describe('NotificationsComponent', () => {
     tagName: 'v2.4.0',
     title: 'Faster route checks',
     body: '## Improved\n\n- Reduced queue overhead',
-    htmlUrl: 'https://github.com/magpie/releases/v2.4.0',
+    htmlUrl: 'https://github.com/maglane-io/maglane/releases/v2.4.0',
     publishedAt: '2026-08-20T10:00:00Z',
     prerelease: false
   };

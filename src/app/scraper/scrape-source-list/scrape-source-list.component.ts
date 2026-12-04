@@ -91,7 +91,7 @@ type ScrapeSourceAppliedFilters = {
   standalone: true
 })
 export class ScrapeSourceListComponent implements OnInit, OnDestroy {
-  private readonly pageSizeStorageKey = 'magpie-scrape-source-list-page-size';
+  private readonly pageSizeStorageKey = 'maglane-scrape-source-list-page-size';
 
   @ViewChild('scrapeSourceTableRoot', { read: ElementRef }) private scrapeSourceTableRoot?: ElementRef<HTMLElement>;
 

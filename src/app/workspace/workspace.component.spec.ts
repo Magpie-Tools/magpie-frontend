@@ -267,15 +267,15 @@ describe('WorkspaceComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('button[aria-label="Change invitation for member@example.test"]')).not.toBeNull();
 
-    http.createWorkspaceInvitation.and.returnValue(throwError(() => ({error: {error: 'No Magpie account exists for that email address'}})));
+    http.createWorkspaceInvitation.and.returnValue(throwError(() => ({error: {error: 'No Maglane account exists for that email address'}})));
     component.startInvite();
     component.inviteEmail = 'missing@example.test';
     component.sendInvitation();
     await settle();
 
-    expect(component.inviteError()).toBe('No Magpie account exists for that email address');
+    expect(component.inviteError()).toBe('No Maglane account exists for that email address');
     expect(component.accessPanel()).toEqual({kind: 'invite'});
-    expect(document.querySelector('.workspace-access-sheet .form-error')?.textContent).toContain('No Magpie account');
+    expect(document.querySelector('.workspace-access-sheet .form-error')?.textContent).toContain('No Maglane account');
   });
 
   it('always shows search and filters members and invitations by email', () => {

@@ -1,7 +1,7 @@
 import {readPageScrollTarget, readPageSize, scrollTableToPageTarget, writePageScrollTarget, writePageSize} from './table-pagination';
 
 describe('table pagination', () => {
-  const key = 'magpie-pagination-test';
+  const key = 'maglane-pagination-test';
   afterEach(() => localStorage.removeItem(key));
 
   it('restores only supported page sizes and scroll targets', () => {
