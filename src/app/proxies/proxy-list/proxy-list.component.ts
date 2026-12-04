@@ -116,11 +116,11 @@ export class ProxyListComponent implements OnInit, OnDestroy {
   isAdmin = signal(UserService.isAdmin());
   private readonly defaultFilterValues: ProxyListFilterFormValues = createDefaultProxyFilterValues();
   private searchDebounceHandle?: ReturnType<typeof setTimeout>;
-  private readonly pageSizeStorageKey = 'magpie-proxy-list-page-size';
-  private readonly pageStorageKey = 'magpie-proxy-list-page';
-  private readonly scrollStorageKey = 'magpie-proxy-list-scroll-y';
-  private readonly restoreStateStorageKey = 'magpie-proxy-list-restore-state';
-  private readonly filterStorageKey = 'magpie-proxy-list-filters';
+  private readonly pageSizeStorageKey = 'maglane-proxy-list-page-size';
+  private readonly pageStorageKey = 'maglane-proxy-list-page';
+  private readonly scrollStorageKey = 'maglane-proxy-list-scroll-y';
+  private readonly restoreStateStorageKey = 'maglane-proxy-list-restore-state';
+  private readonly filterStorageKey = 'maglane-proxy-list-filters';
   private pendingScrollY: number | null = null;
   private navigationStart$: Observable<NavigationStart>;
   private isNavigatingAway = false;

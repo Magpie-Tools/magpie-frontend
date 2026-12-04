@@ -4,7 +4,7 @@ import {PaginationComponent} from './pagination.component';
 describe('PaginationComponent', () => {
   let fixture: ComponentFixture<PaginationComponent>;
   let pageChange: jasmine.Spy;
-  const storageKey = 'magpie-pagination-controls-test';
+  const storageKey = 'maglane-pagination-controls-test';
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({imports: [PaginationComponent]}).compileComponents();

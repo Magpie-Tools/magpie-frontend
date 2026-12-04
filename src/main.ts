@@ -5,8 +5,10 @@ import { registerLocaleData } from '@angular/common';
 import localeDe from '@angular/common/locales/de';
 import { appConfig } from './app/app.config';
 import { AppComponent } from './app/app.component';
+import { migrateBrowserStorage } from './app/shared/browser-storage-migration';
 
 registerLocaleData(localeDe);
+migrateBrowserStorage();
 
 bootstrapApplication(AppComponent, appConfig)
   .catch((err) => console.error(err));

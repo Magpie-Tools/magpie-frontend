@@ -67,7 +67,7 @@ describe('WorkspaceService', () => {
   });
 
   beforeEach(() => {
-    window.localStorage.removeItem('magpie-workspace-id');
+    window.localStorage.removeItem('maglane-workspace-id');
     getWorkspaces = jasmine.createSpy('getWorkspaces');
 
     TestBed.configureTestingModule({
@@ -88,7 +88,7 @@ describe('WorkspaceService', () => {
   });
 
   afterEach(() => {
-    window.localStorage.removeItem('magpie-workspace-id');
+    window.localStorage.removeItem('maglane-workspace-id');
   });
 
   it('reloads cached workspaces once they are older than the requested max age', () => {
@@ -118,20 +118,20 @@ describe('WorkspaceService', () => {
     service.load().subscribe();
 
     expect(service.current()).toEqual(firstAccount);
-    expect(window.localStorage.getItem('magpie-workspace-id')).toBe('1');
+    expect(window.localStorage.getItem('maglane-workspace-id')).toBe('1');
 
     service.reset();
 
     expect(service.workspaces()).toEqual([]);
     expect(service.current()).toBeNull();
-    expect(window.localStorage.getItem('magpie-workspace-id')).toBeNull();
+    expect(window.localStorage.getItem('maglane-workspace-id')).toBeNull();
 
     service.load().subscribe();
 
     expect(getWorkspaces).toHaveBeenCalledTimes(2);
     expect(service.workspaces()).toEqual([secondAccount]);
     expect(service.current()).toEqual(secondAccount);
-    expect(window.localStorage.getItem('magpie-workspace-id')).toBe('2');
+    expect(window.localStorage.getItem('maglane-workspace-id')).toBe('2');
   });
 
   it('does not restore workspace state from an old in-flight request', () => {

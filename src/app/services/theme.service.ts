@@ -3,7 +3,7 @@ import { Injectable, PLATFORM_ID, effect, inject, signal } from '@angular/core';
 
 export type ThemeName = 'green' | 'blue' | 'red' | 'purple';
 
-const THEME_STORAGE_KEY = 'magpie.theme';
+const THEME_STORAGE_KEY = 'maglane.theme';
 const THEME_CLASS_PREFIX = 'theme-';
 
 @Injectable({ providedIn: 'root' })

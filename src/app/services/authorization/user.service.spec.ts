@@ -14,9 +14,9 @@ describe('UserService', () => {
   let getUserProfile: jasmine.Spy;
 
   beforeEach(() => {
-    window.localStorage.removeItem('magpie-jwt');
-    window.sessionStorage.removeItem('magpie-jwt');
-    window.localStorage.removeItem('magpie-workspace-id');
+    window.localStorage.removeItem('maglane-jwt');
+    window.sessionStorage.removeItem('maglane-jwt');
+    window.localStorage.removeItem('maglane-workspace-id');
     UserService.setLoggedIn(false);
     spyOn(UserService, 'setRole');
     navigate = jasmine.createSpy('navigate');
@@ -38,16 +38,16 @@ describe('UserService', () => {
   afterEach(() => {
     AuthInterceptor.setToken('');
     UserService.setLoggedIn(false);
-    window.localStorage.removeItem('magpie-jwt');
-    window.sessionStorage.removeItem('magpie-jwt');
-    window.localStorage.removeItem('magpie-workspace-id');
+    window.localStorage.removeItem('maglane-jwt');
+    window.sessionStorage.removeItem('maglane-jwt');
+    window.localStorage.removeItem('maglane-workspace-id');
   });
 
   it('resets workspace state when logging out', () => {
     service = TestBed.inject(UserService);
-    window.localStorage.setItem('magpie-jwt', 'old-account-token');
-    window.sessionStorage.setItem('magpie-jwt', 'old-tab-token');
-    window.localStorage.setItem('magpie-workspace-id', '41');
+    window.localStorage.setItem('maglane-jwt', 'old-account-token');
+    window.sessionStorage.setItem('maglane-jwt', 'old-tab-token');
+    window.localStorage.setItem('maglane-workspace-id', '41');
     UserService.setLoggedIn(true);
 
     service.email.set('member@example.test');
@@ -55,14 +55,14 @@ describe('UserService', () => {
     expect(service.email()).toBe('');
 
     expect(resetWorkspaces).toHaveBeenCalledTimes(1);
-    expect(window.localStorage.getItem('magpie-jwt')).toBeNull();
-    expect(window.sessionStorage.getItem('magpie-jwt')).toBeNull();
+    expect(window.localStorage.getItem('maglane-jwt')).toBeNull();
+    expect(window.sessionStorage.getItem('maglane-jwt')).toBeNull();
     expect(UserService.authState()).toBe('unauthenticated');
     expect(navigate).toHaveBeenCalledWith(['/login']);
   });
 
   it('restores a non-remembered session after a page reload', () => {
-    window.sessionStorage.setItem('magpie-jwt', 'current-tab-token');
+    window.sessionStorage.setItem('maglane-jwt', 'current-tab-token');
 
     service = TestBed.inject(UserService);
 

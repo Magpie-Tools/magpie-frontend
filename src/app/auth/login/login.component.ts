@@ -120,11 +120,11 @@ export class LoginComponent implements OnDestroy {
         UserService.setRole(response.role);
         this.userService.getAndSetRole();
         const returnUrl = typeof window !== 'undefined'
-          ? window.sessionStorage.getItem('magpie-return-url')
+          ? window.sessionStorage.getItem('maglane-return-url')
           : null;
 
         if (typeof window !== 'undefined') {
-          window.sessionStorage.removeItem('magpie-return-url');
+          window.sessionStorage.removeItem('maglane-return-url');
         }
 
         const target = returnUrl && returnUrl.trim().length > 0 ? returnUrl : '/';

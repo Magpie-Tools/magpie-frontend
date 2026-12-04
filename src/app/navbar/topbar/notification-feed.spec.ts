@@ -80,7 +80,7 @@ describe('buildNotificationFeed', () => {
   it('names untitled releases after their tag without repeating it', () => {
     const untitled = {...release(4, '2026-10-17T10:00:00Z'), title: ''} as ReleaseNote;
     const [item] = buildNotificationFeed([], [], [untitled]);
-    expect(item.title).toBe('Magpie v4.0.0');
+    expect(item.title).toBe('Maglane v4.0.0');
     expect(item.description).toBe('New release');
   });
 });

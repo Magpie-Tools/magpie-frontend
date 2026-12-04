@@ -95,7 +95,7 @@ const DASHBOARD_SLOW_REREQUEST_MIN_DELAY_MS = 10_000;
 const DASHBOARD_SLOW_REREQUEST_JITTER_MS = 5_000;
 const DASHBOARD_AGE_TICK_MS = 30_000;
 
-const FASTEST_ALIVE_SORT_STORAGE_KEY = 'magpie.dashboard.fastestAliveSortDirection';
+const FASTEST_ALIVE_SORT_STORAGE_KEY = 'maglane.dashboard.fastestAliveSortDirection';
 
 @Component({
   selector: 'app-dashboard',

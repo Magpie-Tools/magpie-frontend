@@ -1,6 +1,6 @@
-# Magpie Frontend
+# Maglane Frontend
 
-The Angular dashboard for [Magpie](https://magpie.tools), the self-hosted proxy
+The Angular dashboard for [Maglane](https://maglane.io/), the self-hosted proxy
 manager.
 
 Current stack:
@@ -23,7 +23,7 @@ npm ci
 npm run start
 ```
 
-The development server runs at `http://localhost:4200/` and expects the Magpie
+The development server runs at `http://localhost:4200/` and expects the Maglane
 backend at `http://localhost:5656/api`.
 
 ## Build
@@ -79,27 +79,27 @@ The production image serves the compiled application through Nginx and proxies
 `/api` to a service named `backend`:
 
 ```bash
-docker build -t magpie-frontend:dev .
+docker build -t maglane/frontend:dev .
 ```
 
-After authenticating to the target registry, publish the default multi-platform
-image with:
+After authenticating to the target registry, publish the multi-platform
+`maglane/frontend` image with:
 
 ```bash
 ./scripts/push-docker-image.sh <tag>
 ```
 
-Set `MAGPIE_FRONTEND_IMAGE` to publish under another image name,
+Set `MAGLANE_FRONTEND_IMAGE` to publish under another image name,
 `DOCKER_PLATFORMS` to change target platforms, or `PUSH_LATEST=0` to avoid
 updating the `latest` tag.
 
 ## Related repositories
 
-- [Distribution and deployment](https://github.com/Magpie-Tools/magpie)
-- [Backend](https://github.com/Magpie-Tools/magpie-backend)
-- [Website](https://github.com/Magpie-Tools/magpie-website)
-- [Documentation](https://github.com/Magpie-Tools/magpie-docs)
+- [Distribution and deployment](https://github.com/maglane-io/maglane)
+- [Backend](https://github.com/maglane-io/maglane-backend)
+- [Website](https://github.com/maglane-io/maglane-website)
+- [Documentation](https://github.com/maglane-io/maglane-docs)
 
 ## License
 
-Magpie is distributed under the GNU Affero General Public License v3.0.
+Maglane is distributed under the GNU Affero General Public License v3.0.

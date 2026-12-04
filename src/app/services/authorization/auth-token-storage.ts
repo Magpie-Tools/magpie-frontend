@@ -1,4 +1,4 @@
-const authTokenStorageKey = 'magpie-jwt';
+const authTokenStorageKey = 'maglane-jwt';
 
 export function getAuthToken(): string | null {
   if (typeof window === 'undefined') {

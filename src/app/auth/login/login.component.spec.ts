@@ -21,8 +21,8 @@ describe('LoginComponent', () => {
   let resetWorkspacesSpy: jasmine.Spy;
 
   beforeEach(async () => {
-    window.localStorage.removeItem('magpie-jwt');
-    window.sessionStorage.removeItem('magpie-jwt');
+    window.localStorage.removeItem('maglane-jwt');
+    window.sessionStorage.removeItem('maglane-jwt');
     UserService.setLoggedIn(false);
     spyOn(UserService, 'setRole');
     loginUserSpy = jasmine.createSpy('loginUser');
@@ -77,9 +77,9 @@ describe('LoginComponent', () => {
   afterEach(() => {
     AuthInterceptor.setToken('');
     UserService.setLoggedIn(false);
-    window.localStorage.removeItem('magpie-jwt');
-    window.sessionStorage.removeItem('magpie-jwt');
-    window.sessionStorage.removeItem('magpie-return-url');
+    window.localStorage.removeItem('maglane-jwt');
+    window.sessionStorage.removeItem('maglane-jwt');
+    window.sessionStorage.removeItem('maglane-return-url');
   });
 
   it('loads the email after a fresh login without recreating the user service', () => {
@@ -111,8 +111,8 @@ describe('LoginComponent', () => {
 
     expect(resetWorkspacesSpy).toHaveBeenCalledTimes(1);
     expect(UserService.authState()).toBe('authenticated');
-    expect(window.sessionStorage.getItem('magpie-jwt')).toBe('new-account-token');
-    expect(window.localStorage.getItem('magpie-jwt')).toBeNull();
+    expect(window.sessionStorage.getItem('maglane-jwt')).toBe('new-account-token');
+    expect(window.localStorage.getItem('maglane-jwt')).toBeNull();
   });
 
   it('should persist a remembered login across browser sessions', () => {
@@ -125,8 +125,8 @@ describe('LoginComponent', () => {
 
     component.onLogin();
 
-    expect(window.localStorage.getItem('magpie-jwt')).toBe('remembered-token');
-    expect(window.sessionStorage.getItem('magpie-jwt')).toBeNull();
+    expect(window.localStorage.getItem('maglane-jwt')).toBe('remembered-token');
+    expect(window.sessionStorage.getItem('maglane-jwt')).toBeNull();
   });
 
   it('should show the backend login error detail', () => {

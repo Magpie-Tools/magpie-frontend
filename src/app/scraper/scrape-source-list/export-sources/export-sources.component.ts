@@ -167,6 +167,6 @@ export class ExportSourcesComponent implements OnChanges {
   }
 
   private buildFileName(): string {
-    return buildDatedExportFileName('magpie-sources.txt');
+    return buildDatedExportFileName('maglane-sources.txt');
   }
 }

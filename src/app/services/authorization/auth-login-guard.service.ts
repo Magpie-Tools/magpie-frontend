@@ -26,7 +26,7 @@ export class AuthLoginGuardService implements CanActivate, CanActivateChild {
 
     const queryReturnUrl = route.queryParamMap.get('returnUrl');
     const sessionReturnUrl = typeof window !== 'undefined'
-      ? window.sessionStorage.getItem('magpie-return-url')
+      ? window.sessionStorage.getItem('maglane-return-url')
       : null;
     const rawReturnUrl = queryReturnUrl && queryReturnUrl.trim().length > 0
       ? queryReturnUrl
@@ -37,7 +37,7 @@ export class AuthLoginGuardService implements CanActivate, CanActivateChild {
       const target = returnUrl && returnUrl.trim().length > 0 ? returnUrl : '/';
 
       if (typeof window !== 'undefined') {
-        window.sessionStorage.removeItem('magpie-return-url');
+        window.sessionStorage.removeItem('maglane-return-url');
       }
 
       return of(this.router.parseUrl(target));
@@ -56,7 +56,7 @@ export class AuthLoginGuardService implements CanActivate, CanActivateChild {
         const target = returnUrl && returnUrl.trim().length > 0 ? returnUrl : '/';
 
         if (typeof window !== 'undefined') {
-          window.sessionStorage.removeItem('magpie-return-url');
+          window.sessionStorage.removeItem('maglane-return-url');
         }
 
         return this.router.parseUrl(target);

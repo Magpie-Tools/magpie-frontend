@@ -11,7 +11,7 @@ import {ScrapeSourceInfo} from '../../models/ScrapeSourceInfo';
 import {WorkspaceService} from '../../services/workspace.service';
 
 describe('ScrapeSourceListComponent', () => {
-  const pageSizeStorageKey = 'magpie-scrape-source-list-page-size';
+  const pageSizeStorageKey = 'maglane-scrape-source-list-page-size';
   let component: ScrapeSourceListComponent;
   let fixture: ComponentFixture<ScrapeSourceListComponent>;
 
