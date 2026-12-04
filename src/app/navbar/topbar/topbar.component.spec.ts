@@ -20,6 +20,8 @@ describe('TopbarComponent', () => {
   let alerts: jasmine.SpyObj<AlertsService>;
   let updates: jasmine.SpyObj<UpdateNotificationService>;
   let current: ReturnType<typeof signal<Workspace | null>>;
+  let workspaceList: ReturnType<typeof signal<Workspace[]>>;
+  let switchTo: jasmine.Spy;
   let invitations: ReturnType<typeof signal<WorkspaceInvitation[]>>;
   let overlay: OverlayContainer;
   let unread: ReturnType<typeof signal<Set<string>>>;
@@ -45,6 +47,8 @@ describe('TopbarComponent', () => {
       })),
     };
     current = signal<Workspace | null>(workspace);
+    workspaceList = signal<Workspace[]>([workspace]);
+    switchTo = jasmine.createSpy('switchTo').and.returnValue(of(undefined));
     invitations = signal<WorkspaceInvitation[]>([invitation]);
     alerts = jasmine.createSpyObj<AlertsService>('AlertsService', ['load']);
     alerts.load.and.returnValue(of(page));
@@ -63,11 +67,11 @@ describe('TopbarComponent', () => {
         {
           provide: WorkspaceService,
           useValue: {
-            workspaces: signal([workspace]),
+            workspaces: workspaceList,
             current,
             loading: signal(false),
             load: () => of([]),
-            switchTo: () => of(undefined),
+            switchTo,
           },
         },
         {
@@ -102,6 +106,44 @@ describe('TopbarComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
     expect(alerts.load).toHaveBeenCalledTimes(1);
+  });
+
+  describe('workspace switcher', () => {
+    const lab = {id: 4, name: 'Personal lab'} as Workspace;
+    const qa = {id: 5, name: 'QA team'} as Workspace;
+
+    function switcher(target: ComponentFixture<TopbarComponent> = fixture): HTMLSelectElement {
+      return target.nativeElement.querySelector('#workspace-select');
+    }
+
+    it('shows the active workspace when it is not the first one', () => {
+      workspaceList.set([lab, qa]);
+      current.set(qa);
+      const reloaded = TestBed.createComponent(TopbarComponent);
+      reloaded.detectChanges();
+
+      expect(switcher(reloaded).value).toBe('5');
+      expect(switcher(reloaded).selectedOptions[0].textContent?.trim()).toBe('QA team');
+
+      current.set(lab);
+      reloaded.detectChanges();
+      expect(switcher(reloaded).value).toBe('4');
+    });
+
+    it('goes back to the active workspace when switching fails', () => {
+      workspaceList.set([lab, qa]);
+      current.set(lab);
+      fixture.detectChanges();
+      switchTo.and.returnValue(throwError(() => new Error('denied')));
+
+      const select = switcher();
+      select.value = '5';
+      select.dispatchEvent(new Event('change'));
+
+      expect(switchTo).toHaveBeenCalledWith(5);
+      expect(select.value).toBe('4');
+      expect(TestBed.inject(NotificationService).showError).toHaveBeenCalledWith('Could not switch workspace: denied');
+    });
   });
 
   it('opens a mixed feed and refreshes its sources when the bell is opened', async () => {
