@@ -150,6 +150,25 @@
             </div>
             <p class="field-hint" id="searxng-timeout-help">1 to 60 · per search request.</p>
           </div>
+          <div class="form-field is-wide" [class.is-invalid]="form.controls.github_token.invalid">
+            <label for="searxng-github-token">GitHub token</label>
+            <app-password
+              inputId="searxng-github-token"
+              formControlName="github_token"
+              autocomplete="off"
+              placeholder="Optional personal access token"
+              showLabel="Show GitHub token"
+              hideLabel="Hide GitHub token"
+            />
+            @if (form.controls.github_token.invalid) {
+              <p class="field-hint is-bad">{{ githubTokenError }}</p>
+            } @else {
+              <p class="field-hint">
+                Optional · raises GitHub repo, folder, and Gist expansion from 60 to 5,000 requests/hour. Leave blank
+                to use the <code>SEARXNG_GITHUB_TOKEN</code> backend environment variable or anonymous requests.
+              </p>
+            }
+          </div>
         </div>
       </div>
 
