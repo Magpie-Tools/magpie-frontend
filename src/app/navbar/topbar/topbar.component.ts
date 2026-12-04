@@ -198,12 +198,18 @@ export class TopbarComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onWorkspaceChange(event: Event): void {
-    const workspaceId = Number((event.target as HTMLSelectElement | null)?.value);
+    const select = event.target as HTMLSelectElement | null;
+    const workspaceId = Number(select?.value);
     if (!Number.isInteger(workspaceId) || workspaceId <= 0) {
       return;
     }
     this.workspaces.switchTo(workspaceId).subscribe({
       error: error => {
+        // The bindings did not change, so put the switcher back on the active workspace.
+        const currentId = this.workspaces.current()?.id;
+        if (select && currentId !== undefined) {
+          select.value = String(currentId);
+        }
         const message = error?.error?.error ?? error?.message ?? 'Unknown error';
         this.notification.showError('Could not switch workspace: ' + message);
       },
